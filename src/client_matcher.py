@@ -220,13 +220,15 @@ def _result(status, reason, client=None, candidates=(), folder_for=_database_fol
         "reason": reason,
         "client_id": None,
         "client_name": None,
+        "first_name": None,
+        "last_name": None,
         "folder": None,
         "notices_folder": None,
         "warnings": [],
         "candidates": [_summary(c) for c in candidates],
     }
     if client is not None:
-        result.update(_summary(client))
+        result.update(_summary(client), first_name=client.first_name, last_name=client.last_name)
         folder, warnings = folder_for(client)
         result["folder"] = folder
         result["warnings"] += warnings

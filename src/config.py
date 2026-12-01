@@ -1,12 +1,18 @@
-"""
+r"""
 Central folder configuration.
 
-Set the TTI_BASE_DIR environment variable to point the app at a
-different root folder (tests use this via set_base_dir()).
+Set TTI_BASE_DIR (in .env, or as an environment variable) to point the
+app at a different root folder, e.g. TTI_BASE_DIR=C:\TTI-Notice on the
+PC that runs the watcher. Tests use set_base_dir().
 """
 
 import os
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+# .env never overrides a variable that is already set
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
 def set_base_dir(base_dir):

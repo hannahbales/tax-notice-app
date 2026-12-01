@@ -11,6 +11,7 @@ import client_db
 from client_matcher import match_batch
 from extractor import extract_batch
 from file_utils import copy_verified, file_hash
+from notice_filer import file_batch
 from ocr import OcrUnavailable, ocr_batch
 from pdf_splitter import BatchRejected, batch_dir, find_archive, split_pdf
 from processing_history import (
@@ -412,8 +413,10 @@ def process_file(path):
             # read taxpayer and notice details from the OCR text.
             extract_batch(batch_dir(manifest))
 
-            # find each notice's client in the Access database.
-            match_clients(batch_dir(manifest))
+            # find each notice's client in the Access database, then
+            # file it in their Notices folder (or send it to review).
+            if match_clients(batch_dir(manifest)):
+                file_batch(batch_dir(manifest))
 
             record_status(
                 file_id=file_id,
@@ -482,13 +485,17 @@ def process_file(path):
 
 
 def match_clients(folder):
-    """Match notices to clients; skipped until the database is set up."""
+    """
+    Match notices to clients. Skipped (returns False) until the database
+    is set up; the notices then stay in the batch folder, unfiled.
+    """
     try:
         clients = client_db.load_clients()
     except client_db.ClientDbNotConfigured as error:
-        logger.warning("Client matching skipped: %s", error)
-        return
+        logger.warning("Client matching and filing skipped: %s", error)
+        return False
     match_batch(folder, clients)
+    return True
 
 
 def pause_processing(error):

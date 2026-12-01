@@ -95,8 +95,25 @@ Python helper, `src/access_reader.py`; full SSNs/EINs never leave it):
 
 If a 64-bit Access driver is ever installed, the app uses it directly
 and the helper isn't needed. Until the database is set up, the watcher
-skips matching. If the database is unreachable, it pauses for 5 minutes
-like it does for Azure.
+skips matching (and filing). If the database is unreachable, it pauses
+for 5 minutes like it does for Azure.
+
+## Filing
+After matching, `src/notice_filer.py` copies each notice to the client's
+`Notices` folder (an existing `Notice` folder is used too), named
+`{First} {Last} {notice} {year}.pdf`, e.g. `John Smith CP2000 2023.pdf`.
+A different notice with the same name is saved as `... (2).pdf`.
+
+A notice is filed only when the client was `matched`, exactly one folder
+was found (exactly or by search), the notice number and tax year were
+read, and nothing suggests the file holds two notices. Everything else
+is copied to `manual-review\notices\` with a `.reason.txt` in plain
+English: why it wasn't filed, what was read, the best-guess client, and
+what to do.
+
+The batch's own files are never moved, nothing is overwritten, client
+folders are never created (only their `Notices` subfolder), and
+re-running never files a notice twice.
 
 ## Running
 - Watcher: `python src/intake_watcher.py`
@@ -104,6 +121,9 @@ like it does for Azure.
 - OCR one notice by hand: `python src/ocr.py path\to\notice_001.pdf`
 - Extract (or re-extract) a batch: `python src/extractor.py <batch folder>`
 - Match (or re-match) a batch: `python src/client_matcher.py <batch folder>`
+- File (or re-file) a matched batch: `python src/notice_filer.py <batch folder>`
+- Run every step on one already-separated notice (no separator sheet
+  needed): `python scripts/process_one_notice.py "path\to\notice.pdf"`
 - Show the Access schema: `python scripts/show_access_schema.py`
 - Check client folders: `python scripts/check_client_folders.py [--missing] [out.csv]`
 - Retry a failed batch: `python src/retry_failed.py --filename name.pdf`
